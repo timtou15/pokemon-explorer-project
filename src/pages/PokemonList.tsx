@@ -102,9 +102,11 @@ export const PokemonList: React.FC = () => {
   // Check if query is a generation name
   const isGenerationQuery = useCallback((query: string): boolean => {
     const normalizedQuery = query.toLowerCase().trim();
-    return GENERATION_NAMES.some(genName => 
-      normalizedQuery.includes(genName) || 
-      normalizedQuery === genName
+    // Whole words only: short names such as "i" or "x" also appear inside Pokémon names
+    const padded = ` ${normalizedQuery.replace(/[\s\-()]+/g, ' ')} `;
+    return GENERATION_NAMES.some(genName =>
+      normalizedQuery === genName ||
+      (genName.length > 2 && padded.includes(` ${genName} `) && !normalizedQuery.includes('-'))
     );
   }, []);
 
@@ -348,9 +350,11 @@ export const PokemonList: React.FC = () => {
               <Filter className="text-orange-600 flex-shrink-0" size={20} />
               <div>
                 <p className="text-orange-800 font-medium">{searchError}</p>
-                <p className="text-orange-600 text-sm mt-1">
-                  {t('search.generationSearchNotSupported')}
-                </p>
+                {isGenerationQuery(searchQuery) && (
+                  <p className="text-orange-600 text-sm mt-1">
+                    {t('search.generationSearchNotSupported')}
+                  </p>
+                )}
               </div>
             </div>
           </div>

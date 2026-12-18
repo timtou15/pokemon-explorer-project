@@ -16,7 +16,7 @@ Uma aplicação web moderna e responsiva para explorar o universo Pokémon usand
 🔗 **[👉 Ver Demo Online](https://timtou15.github.io/pokemon-explorer-project/)**
 
 ### 🏠 Página Principal
-- Grade interativa com todos os Pokémon (1.302 principais + formas especiais)
+- Grade interativa com todos os 1.351 Pokémon da PokéAPI (1.025 espécies + formas especiais)
 - Sistema de busca em tempo real
 - **Filtros avançados** por tipos, gerações e estatísticas
 - Sistema de favoritos persistente
@@ -47,7 +47,7 @@ Uma aplicação web moderna e responsiva para explorar o universo Pokémon usand
 ## 🚀 Funcionalidades
 
 ### 🎯 Principais
-- **Grade Interativa de Pokémon**: Navegue por todos os 1.302+ Pokémon principais com layouts de cartões bonitos
+- **Grade Interativa de Pokémon**: Navegue por todos os 1.351 Pokémon da PokéAPI com layouts de cartões bonitos
 - **Informações Detalhadas**: Visualize estatísticas abrangentes, habilidades e descrições para cada Pokémon
 - **Busca Inteligente**: Encontre Pokémon por nome ou ID com funcionalidade de busca em tempo real
 - **Sistema de Favoritos**: Salve seus Pokémon favoritos com armazenamento local persistente
@@ -263,7 +263,7 @@ Contribuições são sempre bem-vindas! Veja como você pode ajudar:
 
 - **Linhas de Código**: ~5.500+
 - **Componentes React**: 25+
-- **Pokémon Suportados**: 1.302+ principais + formas especiais
+- **Pokémon Suportados**: 1.351 (1.025 espécies + formas especiais)
 - **Idiomas**: 2 (PT/EN)
 - **Tipos de Pokémon**: 18
 - **Traduções Manuais**: 700+
@@ -337,7 +337,7 @@ Se este projeto te ajudou ou você achou interessante:
 
 ### 🏆 Principais Conquistas
 
-🎯 **1.302+ Pokémon** carregados e filtráveis  
+🎯 **1.351 Pokémon** carregados e filtráveis  
 🌍 **700+ traduções** manuais em português  
 ⚡ **Performance 95+** no Lighthouse  
 🎨 **Interface premium** com animações  

@@ -1,12 +1,23 @@
 // Offline mode: keeps the app shell and everything already viewed (PokéAPI data and sprites).
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP_CACHE = `app-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 const MAX_DATA_ENTRIES = 3000;
 const BASE = new URL(self.registration.scope).pathname;
 
+// Saves the page plus the scripts and styles it links to, so one visit is enough to work offline
+async function precacheApp() {
+  const cache = await caches.open(APP_CACHE);
+  const response = await fetch(BASE, { cache: 'reload' });
+  if (!response.ok) throw new Error(`App shell: ${response.status}`);
+  const html = await response.clone().text();
+  await cache.put(`${BASE}index.html`, response);
+  const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map(match => match[1]);
+  await cache.addAll(assets);
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(APP_CACHE).then(cache => cache.addAll([BASE, `${BASE}index.html`])));
+  event.waitUntil(precacheApp());
   self.skipWaiting();
 });
 
@@ -55,7 +66,11 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          caches.open(APP_CACHE).then(cache => cache.put(`${BASE}index.html`, response.clone()));
+          // Deep links answer 404 on GitHub Pages: never store that page as the app
+          if (response.ok) {
+            const copy = response.clone();
+            event.waitUntil(caches.open(APP_CACHE).then(cache => cache.put(`${BASE}index.html`, copy)));
+          }
           return response;
         })
         .catch(() => caches.match(`${BASE}index.html`))
