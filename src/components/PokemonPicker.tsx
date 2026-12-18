@@ -9,10 +9,11 @@ interface PokemonPickerProps {
   placeholder?: string;
   allowRandom?: boolean;
   compact?: boolean;
+  submitLabel?: string;
 }
 
 /** Text field that finds a Pokémon by name or number. */
-export const PokemonPicker: React.FC<PokemonPickerProps> = ({ onPick, placeholder, allowRandom = false, compact = false }) => {
+export const PokemonPicker: React.FC<PokemonPickerProps> = ({ onPick, placeholder, allowRandom = false, compact = false, submitLabel }) => {
   const { tr } = useLanguage();
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -56,7 +57,7 @@ export const PokemonPicker: React.FC<PokemonPickerProps> = ({ onPick, placeholde
           disabled={loading || !query.trim()}
           className={`${compact ? 'px-3 py-1.5 text-sm' : 'px-4 py-2'} rounded-full bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50`}
         >
-          {loading ? '...' : tr('Adicionar', 'Add')}
+          {loading ? '...' : submitLabel ?? tr('Adicionar', 'Add')}
         </button>
         {allowRandom && (
           <button

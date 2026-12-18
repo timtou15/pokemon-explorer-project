@@ -138,3 +138,22 @@ export const movesFirst = (a: Battler, aMove: BattleMove, b: Battler, bMove: Bat
   if (a.speed !== b.speed) return a.speed > b.speed;
   return random() < 0.5;
 };
+
+/** Damage range (lowest and highest random roll, no critical hit) shown to the player. */
+export const damageRange = (attacker: Battler, defender: Battler, move: BattleMove): [number, number] => {
+  const effectiveness = typeEffectiveness(move.type, defender.types);
+  if (effectiveness === 0) return [0, 0];
+  const physical = move.damageClass === 'physical';
+  const a = physical ? attacker.attack : attacker.spAttack;
+  const d = physical ? defender.defense : defender.spDefense;
+  const stab = attacker.types.includes(move.type) ? 1.5 : 1;
+  const base = Math.floor(Math.floor((Math.floor((2 * BATTLE_LEVEL) / 5 + 2) * move.power * a) / d) / 50) + 2;
+  const calc = (roll: number) => Math.max(1, Math.floor(base * stab * effectiveness * roll));
+  return [calc(0.85), calc(1)];
+};
+
+/** About how many hits of its best move `attacker` needs to knock out `defender` from full HP. */
+export const hitsToKnockOut = (attacker: Battler, defender: Battler): number => {
+  const damage = expectedDamage(attacker, defender, bestMove(attacker, defender));
+  return damage > 0 ? Math.ceil(defender.maxHp / damage) : Infinity;
+};

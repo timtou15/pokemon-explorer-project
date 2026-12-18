@@ -1,3 +1,28 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Battle animations */
+@keyframes battle-lunge-right { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(28px, -14px); } }
+@keyframes battle-lunge-left { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(-28px, 14px); } }
+@keyframes battle-hit {
+  0%, 100% { transform: translateX(0); filter: none; }
+  15% { transform: translateX(-10px); filter: brightness(2.2); }
+  30% { transform: translateX(9px); }
+  45% { transform: translateX(-7px); filter: brightness(2.2); }
+  60% { transform: translateX(5px); }
+}
+@keyframes battle-float { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.8); } 20% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -48px) scale(1); } }
+@keyframes battle-faint { to { opacity: 0; transform: translateY(40px) scale(.9); } }
+@keyframes battle-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+.battle-lunge-right { animation: battle-lunge-right .45s ease-out; }
+.battle-lunge-left { animation: battle-lunge-left .45s ease-out; }
+.battle-hit { animation: battle-hit .55s ease-out; }
+.battle-float { animation: battle-float 1.1s ease-out forwards; }
+.battle-faint { animation: battle-faint .7s ease-in forwards; }
+.battle-pop { animation: battle-pop .3s ease-out; }
+.battle-idle { animation: battle-bob 2.6s ease-in-out infinite; }
+@keyframes battle-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .battle-lunge-right, .battle-lunge-left, .battle-hit, .battle-idle { animation: none; }
+}
