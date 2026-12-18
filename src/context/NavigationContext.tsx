@@ -2,7 +2,6 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 interface NavigationState {
   currentPage: number;
-  searchQuery: string;
   showFavorites: boolean;
   filters: any;
   scrollPosition: number;
@@ -24,7 +23,6 @@ interface NavigationProviderProps {
 export const NavigationProvider: React.FC<NavigationProviderProps> = ({ children }) => {
   const [navigationState, setNavigationState] = useState<NavigationState>({
     currentPage: 1,
-    searchQuery: '',
     showFavorites: false,
     filters: {
       types: [],

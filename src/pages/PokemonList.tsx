@@ -26,7 +26,7 @@ export const PokemonList: React.FC = () => {
   const { comparisonList } = useComparison();
   
   const [currentPage, setCurrentPage] = useState(navigationState.currentPage);
-  const [searchQuery, setSearchQuery] = useState(navigationState.searchQuery);
+  const [searchQuery, setSearchQuery] = useState(''); // a search is not kept when leaving the page
   const [searchedPokemon, setSearchedPokemon] = useState(null);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -73,11 +73,10 @@ export const PokemonList: React.FC = () => {
   useEffect(() => {
     updateNavigationState({
       currentPage,
-      searchQuery,
       showFavorites,
       filters
     });
-  }, [currentPage, searchQuery, showFavorites, filters]);
+  }, [currentPage, showFavorites, filters]);
 
   const fetchFavoritePokemons = useCallback(async () => {
     if (favorites.length > 0) {
@@ -164,10 +163,10 @@ export const PokemonList: React.FC = () => {
     // Salvar posição de scroll antes de navegar
     updateNavigationState({
       currentPage,
-      searchQuery,
       showFavorites,
       filters,
-      scrollPosition: window.scrollY
+      // Coming back from a search shows the full list, so start at the top
+      scrollPosition: searchQuery ? 0 : window.scrollY
     });
     navigate(`/pokemon/${pokemon.id}`);
   }, [navigate, currentPage, searchQuery, showFavorites, filters, updateNavigationState]);
@@ -386,58 +385,55 @@ export const PokemonList: React.FC = () => {
           </div>
         ) : (
           <div>
-            {!searchQuery && (
-              <>
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-bold text-gray-800">
-                    {hasActiveFilters ? t('title.filteredPokemon') : t('title.allPokemon')}
-                  </h2>
-                  {hasActiveFilters && (
-                    <div className="text-sm text-gray-600">
-                      <span className="font-bold text-lg text-blue-600">
-                        {filteredPokemons.length.toLocaleString()}
-                      </span>
-                      <span className="ml-1">
-                        {t('message.resultsFound')}
-                      </span>
-                      {isLoaded && (
-                        <span className="ml-2 text-green-600 font-medium">
-                          ({t('message.from')} {exactTotal ? exactTotal.toLocaleString() : '10.277+'} {t('message.loaded')})
-                        </span>
-                      )}
-                    </div>
+            {/* The list stays below search results, so there is always something to explore */}
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-gray-800">
+                {hasActiveFilters ? t('title.filteredPokemon') : t('title.allPokemon')}
+              </h2>
+              {hasActiveFilters && (
+                <div className="text-sm text-gray-600">
+                  <span className="font-bold text-lg text-blue-600">
+                    {filteredPokemons.length.toLocaleString()}
+                  </span>
+                  <span className="ml-1">
+                    {t('message.resultsFound')}
+                  </span>
+                  {isLoaded && (
+                    <span className="ml-2 text-green-600 font-medium">
+                      ({t('message.from')} {exactTotal ? exactTotal.toLocaleString() : '10.277+'} {t('message.loaded')})
+                    </span>
                   )}
                 </div>
+              )}
+            </div>
+            
+            {isLoadingContent ? (
+              renderSkeletons()
+            ) : error ? (
+              <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+                <p className="text-red-600">{error}</p>
+              </div>
+            ) : currentPokemons.length > 0 ? (
+              <>
+                {renderPokemonGrid(currentPokemons)}
                 
-                {isLoadingContent ? (
-                  renderSkeletons()
-                ) : error ? (
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
-                    <p className="text-red-600">{error}</p>
-                  </div>
-                ) : currentPokemons.length > 0 ? (
-                  <>
-                    {renderPokemonGrid(currentPokemons)}
-                    
-                    <div className="flex justify-center mt-12">
-                      <Pagination
-                        currentPage={currentPage}
-                        totalPages={totalFilteredPages}
-                        onPageChange={setCurrentPage}
-                        hasNext={hasActiveFilters ? currentPage < totalFilteredPages : !!pokemonList?.next}
-                        hasPrev={hasActiveFilters ? currentPage > 1 : !!pokemonList?.previous}
-                      />
-                    </div>
-                  </>
-                ) : hasActiveFilters ? (
-                  <div className="text-center py-12">
-                    <Filter size={48} className="mx-auto text-gray-300 mb-4" />
-                    <p className="text-gray-500 text-lg">{t('message.noResults')}</p>
-                    <p className="text-gray-400">{t('message.adjustFilters')}</p>
-                  </div>
-                ) : null}
+                <div className="flex justify-center mt-12">
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalFilteredPages}
+                    onPageChange={setCurrentPage}
+                    hasNext={hasActiveFilters ? currentPage < totalFilteredPages : !!pokemonList?.next}
+                    hasPrev={hasActiveFilters ? currentPage > 1 : !!pokemonList?.previous}
+                  />
+                </div>
               </>
-            )}
+            ) : hasActiveFilters ? (
+              <div className="text-center py-12">
+                <Filter size={48} className="mx-auto text-gray-300 mb-4" />
+                <p className="text-gray-500 text-lg">{t('message.noResults')}</p>
+                <p className="text-gray-400">{t('message.adjustFilters')}</p>
+              </div>
+            ) : null}
           </div>
         )}
       </div>
