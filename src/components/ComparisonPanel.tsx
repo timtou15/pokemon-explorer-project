@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, BarChart3, TrendingUp, Shield, Zap, Heart, Swords, ChevronUp, ChevronDown, Minimize2, Maximize2, Trophy, Crown } from 'lucide-react';
+import { X, BarChart3, TrendingUp, Shield, Zap, Heart, Swords, ChevronUp, ChevronDown, Minimize2, Maximize2, Trophy, Crown, Bookmark, Check } from 'lucide-react';
+import { RadarChart, RADAR_COLORS, statsInOrder } from './RadarChart';
 import { useComparison } from '../context/ComparisonContext';
 import { useLanguage } from '../context/LanguageContext';
 import { 
@@ -11,10 +12,20 @@ import {
 } from '../utils/helpers';
 
 export const ComparisonPanel: React.FC = () => {
-  const { comparisonList, removeFromComparison, clearComparison } = useComparison();
-  const { language, t } = useLanguage();
+  const { comparisonList, removeFromComparison, clearComparison, saveCurrentComparison } = useComparison();
+  const { language, t, tr } = useLanguage();
   const [isMinimized, setIsMinimized] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [saveName, setSaveName] = useState('');
+  const [justSaved, setJustSaved] = useState(false);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveCurrentComparison(saveName);
+    setSaveName('');
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 2000);
+  };
 
   if (comparisonList.length === 0) {
     return null;
@@ -100,9 +111,22 @@ export const ComparisonPanel: React.FC = () => {
           </div>
 
           {/* Content otimizado - sem scroll */}
-          <div className="p-4 h-[calc(95vh-80px)] overflow-hidden">
+          <div className="p-4 max-h-[calc(95vh-80px)] overflow-y-auto">
             {/* Layout em grid responsivo */}
-            <div className="h-full flex flex-col gap-4">
+            <div className="flex flex-col gap-4">
+              <form onSubmit={handleSave} className="flex flex-wrap items-center gap-2">
+                <input
+                  value={saveName}
+                  onChange={e => setSaveName(e.target.value)}
+                  maxLength={50}
+                  placeholder={tr('Nome desta comparação (opcional)', 'Name this comparison (optional)')}
+                  className="flex-1 min-w-48 px-3 py-1.5 border border-gray-200 rounded-full text-sm"
+                />
+                <button type="submit" className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-indigo-600 text-white text-sm hover:bg-indigo-700">
+                  {justSaved ? <Check size={14} /> : <Bookmark size={14} />}
+                  {justSaved ? tr('Salva!', 'Saved!') : tr('Salvar comparação', 'Save comparison')}
+                </button>
+              </form>
               
               {/* Pokémon Cards - Horizontal compacto */}
               <div className="flex-shrink-0">
@@ -165,7 +189,7 @@ export const ComparisonPanel: React.FC = () => {
                               {totalStats}
                             </p>
                             {isStrongest && (
-                              <p className="text-xs text-yellow-600 font-medium">Mais Forte</p>
+                              <p className="text-xs text-yellow-600 font-medium">{tr('Mais Forte', 'Strongest')}</p>
                             )}
                           </div>
                         </div>
@@ -175,10 +199,24 @@ export const ComparisonPanel: React.FC = () => {
                 </div>
               </div>
 
+              {comparisonList.length > 1 && (
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
+                  <h4 className="text-lg font-bold text-gray-800 mb-2">{tr('Gráfico Radar', 'Radar Chart')}</h4>
+                  <RadarChart
+                    size={340}
+                    series={comparisonList.map((pokemon, i) => ({
+                      label: capitalizeFirstLetter(pokemon.name),
+                      color: RADAR_COLORS[i % RADAR_COLORS.length],
+                      values: statsInOrder(pokemon),
+                    }))}
+                  />
+                </div>
+              )}
+
               {/* Stats Comparison - Grid compacto */}
-              <div className="flex-1 overflow-hidden">
+              <div>
                 <h4 className="text-lg font-bold text-gray-800 mb-3">{t('comparison.statsComparison')}</h4>
-                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 h-full overflow-y-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
                   {statNames.map((statName) => {
                     const maxValue = getMaxStatValue(statName);
                     return (
@@ -258,19 +296,19 @@ export const ComparisonPanel: React.FC = () => {
               className="flex items-center gap-2 px-3 py-1.5 bg-blue-100 text-blue-600 rounded-full text-sm font-medium hover:bg-blue-200 transition-colors"
             >
               <Maximize2 size={14} />
-              Analisar
+              {tr('Analisar', 'Analyze')}
             </button>
             <button
               onClick={() => setIsMinimized(true)}
               className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
-              title="Minimizar"
+              title={tr('Minimizar', 'Minimize')}
             >
               <ChevronDown size={18} />
             </button>
             <button
               onClick={clearComparison}
               className="p-1.5 text-red-400 hover:text-red-600 transition-colors"
-              title="Limpar tudo"
+              title={tr('Limpar tudo', 'Clear all')}
             >
               <X size={18} />
             </button>
@@ -279,7 +317,7 @@ export const ComparisonPanel: React.FC = () => {
 
         {/* Pokémon Preview Ultra-Compacto */}
         <div className="flex items-center gap-2 mt-2 overflow-x-auto pb-1">
-          {comparisonList.map((pokemon, index) => {
+          {comparisonList.map((pokemon) => {
             const totalStats = getTotalStats(pokemon);
             const isStrongest = totalStats === maxTotalStats;
             

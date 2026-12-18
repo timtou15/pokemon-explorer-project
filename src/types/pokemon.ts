@@ -34,9 +34,82 @@ export interface Pokemon {
     is_hidden: boolean;
   }>;
   species: {
+    name?: string;
     url: string;
   };
+  moves?: PokemonMoveEntry[];
 }
+
+export interface PokemonMoveEntry {
+  move: NamedResource;
+  version_group_details: Array<{
+    level_learned_at: number;
+    move_learn_method: NamedResource;
+    version_group: NamedResource;
+  }>;
+}
+
+export interface NamedResource {
+  name: string;
+  url: string;
+}
+
+export interface MoveDetail {
+  id: number;
+  name: string;
+  power: number | null;
+  accuracy: number | null;
+  pp: number | null;
+  priority: number;
+  type: NamedResource;
+  damage_class: NamedResource;
+  names?: Array<{ name: string; language: NamedResource }>;
+}
+
+export interface EvolutionDetail {
+  min_level: number | null;
+  min_happiness: number | null;
+  min_affection: number | null;
+  time_of_day: string;
+  trigger: NamedResource;
+  item: NamedResource | null;
+  held_item: NamedResource | null;
+  known_move: NamedResource | null;
+  known_move_type: NamedResource | null;
+  location: NamedResource | null;
+  needs_overworld_rain: boolean;
+  trade_species: NamedResource | null;
+}
+
+export interface EvolutionNode {
+  species: NamedResource;
+  evolution_details: EvolutionDetail[];
+  evolves_to: EvolutionNode[];
+}
+
+export interface EvolutionChainResponse {
+  id: number;
+  chain: EvolutionNode;
+}
+
+export interface EncounterResponseItem {
+  location_area: NamedResource;
+  version_details: Array<{
+    version: NamedResource;
+    max_chance: number;
+    encounter_details: Array<{
+      min_level: number;
+      max_level: number;
+      chance: number;
+      method: NamedResource;
+    }>;
+  }>;
+}
+
+export const STAT_ORDER = ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'] as const;
+
+export const officialArtworkUrl = (id: number): string =>
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 
 export interface PokemonListItem {
   name: string;

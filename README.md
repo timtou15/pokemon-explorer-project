@@ -13,7 +13,7 @@ Uma aplicação web moderna e responsiva para explorar o universo Pokémon usand
 
 ## 🌟 Demonstração
 
-🔗 **[👉 Ver Demo Online](https://pokemon-explorer-project.netlify.app)**
+🔗 **[👉 Ver Demo Online](https://timtou15.github.io/pokemon-explorer-project/)**
 
 ### 🏠 Página Principal
 - Grade interativa com todos os Pokémon (1.302 principais + formas especiais)
@@ -109,7 +109,7 @@ Uma aplicação web moderna e responsiva para explorar o universo Pokémon usand
 
 ### API e Deploy
 - **PokéAPI** - API RESTful para dados Pokémon
-- **Netlify** - Hospedagem e deploy contínuo
+- **GitHub Pages + GitHub Actions** - Hospedagem e deploy contínuo
 
 ## 🏗️ Arquitetura
 
@@ -195,26 +195,12 @@ npm run lint     # Executar linter
 
 ## 🌐 Deploy
 
-### Netlify (Configurado)
-O projeto já está configurado para deploy automático no Netlify:
+### GitHub Pages (Configurado)
+Cada push na `main` roda o workflow `.github/workflows/deploy.yml`, que checa os tipos, gera o build e publica em
+**https://timtou15.github.io/pokemon-explorer-project/**.
 
-```bash
-# Build local
-npm run build
-
-# Os arquivos de configuração já estão incluídos:
-# - netlify.toml
-# - public/_redirects
-```
-
-### Outras Plataformas
-```bash
-# Vercel
-npm run build && npx vercel --prod
-
-# GitHub Pages
-npm run build && npx gh-pages -d dist
-```
+- `vite.config.ts` usa `base: '/pokemon-explorer-project/'` no build
+- `public/404.html` redireciona rotas como `/pokemon/25` de volta para o app (SPA no GitHub Pages)
 
 ## 🎯 Funcionalidades Implementadas
 
@@ -230,15 +216,15 @@ npm run build && npx gh-pages -d dist
 - [x] **Responsividade**: Funciona perfeitamente em todos os dispositivos
 - [x] **🆕 Validação de Busca**: Orientação inteligente para uso de filtros
 
-### 🔄 Roadmap Futuro
-- [ ] **Evolução**: Visualizar cadeias evolutivas completas
-- [ ] **Movimentos**: Lista completa de movimentos por Pokémon
-- [ ] **Localização**: Onde encontrar cada Pokémon nos jogos
-- [ ] **Times**: Criar e salvar times de Pokémon
-- [ ] **Batalha**: Simulador de batalhas simples
-- [ ] **Estatísticas Avançadas**: Gráficos de radar para comparação
-- [ ] **Modo Offline**: Cache para uso sem internet
-- [ ] **🆕 Comparação Histórica**: Salvar comparações favoritas
+### ✅ Roadmap concluído (dezembro de 2026)
+- [x] **Evolução**: cadeia evolutiva completa com as condições (nível, item, amizade...) e navegação entre estágios
+- [x] **Movimentos**: todos os golpes por versão do jogo e forma de aprendizado, com tipo, poder, precisão e PP
+- [x] **Localização**: onde encontrar cada Pokémon em cada jogo, com método e níveis
+- [x] **Times**: crie, renomeie e salve times de até 6 Pokémon, com análise de fraquezas e coberturas de tipo
+- [x] **Batalha**: simulador 1x1 no nível 50 com a fórmula de dano dos jogos (tipo, STAB, crítico, precisão), modo manual e automático
+- [x] **Estatísticas Avançadas**: gráfico radar na página de detalhes e sobreposto na comparação
+- [x] **Modo Offline**: service worker guarda o app, os dados da PokéAPI e as imagens já vistas
+- [x] **Comparação Histórica**: salve comparações com nome e abra de novo na página "Comparações"
 
 ## 🐛 Problemas Conhecidos
 
@@ -320,7 +306,7 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 - **[PokéAPI](https://pokeapi.co/)** - API incrível e gratuita para dados Pokémon
 - **[Lucide](https://lucide.dev/)** - Ícones bonitos e consistentes
 - **[Tailwind CSS](https://tailwindcss.com/)** - Framework CSS que acelera o desenvolvimento
-- **[Netlify](https://netlify.com/)** - Hospedagem gratuita e confiável
+- **[GitHub Pages](https://pages.github.com/)** - Hospedagem gratuita e confiável
 - **Comunidade Pokémon** - Por manter viva a paixão pelos Pokémon há décadas
 - **Comunidade React** - Pelas ferramentas e bibliotecas incríveis
 - **Contribuidores** - Todos que ajudaram a melhorar este projeto

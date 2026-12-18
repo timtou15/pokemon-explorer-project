@@ -6,6 +6,8 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
+  /** Inline translation for one-off strings: tr('texto', 'text') */
+  tr: (pt: string, en: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -244,11 +246,14 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     return translations[language][key as keyof typeof translations[typeof language]] || key;
   };
 
+  const tr = (pt: string, en: string): string => (language === 'pt' ? pt : en);
+
   return (
     <LanguageContext.Provider value={{
       language,
       setLanguage: handleSetLanguage,
-      t
+      t,
+      tr
     }}>
       {children}
     </LanguageContext.Provider>

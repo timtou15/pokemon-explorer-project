@@ -22,6 +22,15 @@ export const translateStat = (stat: string, language: string = 'pt'): string => 
   return STAT_TRANSLATIONS[stat as keyof typeof STAT_TRANSLATIONS] || capitalizeFirstLetter(stat.replace('-', ' '));
 };
 
+/** "kanto-route-1-area" -> "Kanto Route 1" */
+export const prettifyName = (name: string): string =>
+  name
+    .replace(/-area$/, '')
+    .split('-')
+    .filter(Boolean)
+    .map(part => capitalizeFirstLetter(part))
+    .join(' ');
+
 export const formatPokemonId = (id: number): string => {
   return `#${id.toString().padStart(3, '0')}`;
 };

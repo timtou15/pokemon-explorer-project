@@ -2,7 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // Published on GitHub Pages at https://timtou15.github.io/pokemon-explorer-project/
+  base: command === 'build' ? '/pokemon-explorer-project/' : '/',
   plugins: [react()],
   optimizeDeps: {
     exclude: ['lucide-react'],
@@ -30,4 +32,4 @@ export default defineConfig({
     host: true,
     open: true,
   },
-});
+}));

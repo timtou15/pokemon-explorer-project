@@ -1,3 +1,5 @@
+import { EncounterResponseItem, EvolutionChainResponse, MoveDetail } from '../types/pokemon';
+
 export interface IPokemonService {
   getPokemonList(offset: number, limit: number): Promise<any>;
   getPokemon(nameOrId: string | number): Promise<any>;
@@ -5,6 +7,10 @@ export interface IPokemonService {
   searchPokemon(query: string): Promise<any>;
   getPokemonBatch(ids: number[]): Promise<any[]>;
   getAbilityDescription(abilityName: string, language: string): Promise<string>;
+  getJson<T = any>(pathOrUrl: string): Promise<T>;
+  getEvolutionChain(url: string): Promise<EvolutionChainResponse>;
+  getEncounters(pokemonId: number): Promise<EncounterResponseItem[]>;
+  getMove(nameOrUrl: string): Promise<MoveDetail>;
 }
 
 export class PokemonService implements IPokemonService {
@@ -14,6 +20,38 @@ export class PokemonService implements IPokemonService {
   private pokemonCache = new Map<string | number, any>();
   private requestQueue: Promise<any>[] = [];
   private maxConcurrentRequests = 20; // Aumentado para melhor performance
+  private jsonCache = new Map<string, Promise<any>>();
+
+  /** Fetches any PokéAPI resource once and shares the result (and the in-flight request). */
+  getJson<T = any>(pathOrUrl: string): Promise<T> {
+    const url = pathOrUrl.startsWith('http') ? pathOrUrl : `${this.baseUrl}/${pathOrUrl}`;
+    let request = this.jsonCache.get(url);
+    if (!request) {
+      request = this.throttleRequest(async () => {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${url}`);
+        }
+        return response.json();
+      });
+      // A failed request must not stay cached, so it can be retried later
+      request.catch(() => this.jsonCache.delete(url));
+      this.jsonCache.set(url, request);
+    }
+    return request as Promise<T>;
+  }
+
+  getEvolutionChain(url: string) {
+    return this.getJson<EvolutionChainResponse>(url);
+  }
+
+  getEncounters(pokemonId: number) {
+    return this.getJson<EncounterResponseItem[]>(`pokemon/${pokemonId}/encounters`);
+  }
+
+  getMove(nameOrUrl: string) {
+    return this.getJson<MoveDetail>(nameOrUrl.startsWith('http') ? nameOrUrl : `move/${nameOrUrl}`);
+  }
 
   private async throttleRequest<T>(requestFn: () => Promise<T>): Promise<T> {
     // Controle de concorrência otimizado

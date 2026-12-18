@@ -2,6 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Heart, Ruler, Weight, Zap, Activity } from 'lucide-react';
 import { LoadingSpinner } from '../components/LoadingSpinner';
+import { RadarChart, statsInOrder } from '../components/RadarChart';
+import { EvolutionChain } from '../components/EvolutionChain';
+import { MovesSection } from '../components/MovesSection';
+import { LocationsSection } from '../components/LocationsSection';
+import { AddToTeamButton } from '../components/AddToTeamButton';
 import { StatBar } from '../components/StatBar';
 import { usePokemon } from '../hooks/usePokemon';
 import { useFavorites } from '../context/FavoritesContext';
@@ -56,6 +61,10 @@ export const PokemonDetail: React.FC = () => {
 
     fetchAbilityDescriptions();
   }, [pokemon, language]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [id]);
 
   const handleBackClick = () => {
     navigate('/');
@@ -112,6 +121,8 @@ export const PokemonDetail: React.FC = () => {
             {t('nav.backToList')}
           </button>
           
+          <div className="flex flex-wrap items-center justify-end gap-2">
+          <AddToTeamButton pokemonId={pokemon.id} />
           <button
             onClick={handleFavoriteClick}
             className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium transition-all duration-150 transform hover:scale-105 active:scale-95 ${
@@ -127,6 +138,7 @@ export const PokemonDetail: React.FC = () => {
             />
             {favorite ? t('nav.removeFromFavorites') : t('nav.addToFavorites')}
           </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -230,6 +242,11 @@ export const PokemonDetail: React.FC = () => {
                   />
                 ))}
               </div>
+              <div className="mt-6">
+                <RadarChart
+                  series={[{ label: capitalizeFirstLetter(pokemon.name), color: typeColor, values: statsInOrder(pokemon) }]}
+                />
+              </div>
               <div className="mt-4 p-4 bg-gray-50 rounded-lg">
                 <p className="text-sm text-gray-600">{t('title.totalBaseStats')}</p>
                 <p className="text-2xl font-bold text-gray-800">
@@ -319,6 +336,17 @@ export const PokemonDetail: React.FC = () => {
                 )}
               </div>
             </div>
+          </div>
+        </div>
+
+        <div className="mt-8 space-y-8">
+          <EvolutionChain
+            chainUrl={species?.evolution_chain?.url ?? ''}
+            currentSpeciesName={pokemon.species?.name ?? pokemon.name}
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <MovesSection pokemon={pokemon} />
+            <LocationsSection pokemonId={pokemon.id} />
           </div>
         </div>
       </div>
